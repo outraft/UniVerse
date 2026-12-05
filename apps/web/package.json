@@ -1,0 +1,5 @@
+{
+  "name": "@universe/web",
+  "private": true,
+  "type": "module"
+}
