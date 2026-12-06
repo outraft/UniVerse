@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Session } from "@universe/shared";
 import AuthPage from "./pages/AuthPage";
+import HomePage from "./pages/HomePage";
 import { ApiError, logout } from "./services/api";
 import "./styles/global.css";
 
@@ -27,18 +28,5 @@ export default function App() {
 
   if (!session) return <AuthPage onAuthenticated={setSession} />;
 
-  // Temporary integration-check screen. The real Home Feed is the next milestone.
-  return (
-    <main className="session-check">
-      <section className="auth-card">
-        <h1>Welcome, {session.user.name}!</h1>
-        <p>{session.user.university.name}</p>
-        <p className="auth-muted">You are signed in. Home Feed is the next development step.</p>
-        {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
-        <button className="primary-button" type="button" onClick={handleLogout} disabled={loggingOut}>
-          {loggingOut ? "Logging out..." : "Log out"}
-        </button>
-      </section>
-    </main>
-  );
+  return <HomePage session={session} onLogout={handleLogout} loggingOut={loggingOut} logoutError={logoutError} />;
 }
