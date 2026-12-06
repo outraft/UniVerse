@@ -3,7 +3,7 @@ import type { Comment, Post, Session } from "@universe/shared";
 import { LIMITS } from "@universe/shared";
 import Avatar from "./Avatar";
 import { addComment, deleteComment, deletePost, downloadNote, errorMessage, fileUrl, getComments, toggleLike } from "../services/feed";
-export default function PostCard({ post, session, onChange, onDelete }: { post: Post; session: Session; onChange: (p: Post) => void; onDelete: (id: number) => void }) {
+export default function PostCard({ post, session, onChange, onDelete, onOpenProfile }: { post: Post; session: Session; onChange: (p: Post) => void; onDelete: (id: number) => void; onOpenProfile?: (id:number)=>void }) {
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState<Comment[]>([]);
   const [cursor, setCursor] = useState<number | null>(null);
@@ -22,7 +22,7 @@ export default function PostCard({ post, session, onChange, onDelete }: { post: 
     setComments(old => next === undefined ? data.items : [...old, ...data.items]); setCursor(data.nextCursor);
   }
   return <article className="uv-card uv-post">
-    <header className="uv-author"><Avatar user={post.author} /><div><div className="uv-name">{post.author.name} <span className="uv-badge">Verified</span></div><div className="uv-muted">{post.author.university.name} · {new Date(post.createdAt).toLocaleString()}</div></div></header>
+    <header className="uv-author"><Avatar user={post.author} /><div><div className="uv-name">{onOpenProfile?<button className="uv-user-link" onClick={()=>onOpenProfile(post.author.id)}>{post.author.name}</button>:post.author.name} <span className="uv-badge">Verified</span></div><div className="uv-muted">{post.author.university.name} · {new Date(post.createdAt).toLocaleString()}</div></div></header>
     <p className="uv-body">{post.body}</p>
     {post.imageUrl && (imageFailed ? <p className="uv-muted">Image unavailable.</p> : <img className="uv-post-image" src={fileUrl(post.imageUrl)} alt="Post attachment" onError={() => setImageFailed(true)} />)}
     {post.note && <div className="uv-note"><div><strong>{post.note.title}</strong><div className="uv-muted">PDF · {post.note.course?.name ?? "Lecture note"} · {post.note.downloadCount} downloads</div></div><button className="uv-outline" disabled={busy} onClick={() => run(async () => { if (post.note) { await downloadNote(token, post.note); onChange({...post, note: {...post.note, downloadCount: post.note.downloadCount + 1}}); } })}>Download</button></div>}

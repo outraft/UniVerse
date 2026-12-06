@@ -1,13 +1,21 @@
 import { useState } from "react";
-import type { Session } from "@universe/shared";
+import type { Me, Session } from "@universe/shared";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/HomePage";
+import ProfilePage from "./pages/ProfilePage";
+import ExplorePage from "./pages/ExplorePage";
+import FriendsPage from "./pages/FriendsPage";
+import Sidebar from "./components/Sidebar";
+import type {Screen} from "./components/Sidebar";
+import "./styles/social.css";
 import { ApiError, logout } from "./services/api";
 import "./styles/global.css";
 
 export default function App() {
   // Session is in memory for this first milestone. Refreshing returns to login.
   const [session, setSession] = useState<Session | null>(null);
+  const [screen,setScreen]=useState<Screen>("home");
+  const [profileId,setProfileId]=useState<number|null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
@@ -26,7 +34,10 @@ export default function App() {
     }
   }
 
-  if (!session) return <AuthPage onAuthenticated={setSession} />;
+  function navigate(next:Screen){setScreen(next);if(next==="profile")setProfileId(session?.user.id??null);window.scrollTo({top:0});}
+  function openProfile(id:number){setProfileId(id);setScreen("profile");window.scrollTo({top:0});}
+  function updateMe(me:Me){setSession(old=>old?{...old,user:me}:old);}
+  if (!session) return <AuthPage onAuthenticated={s=>{setSession(s);setScreen("home");setProfileId(null);}} />;
 
-  return <HomePage session={session} onLogout={handleLogout} loggingOut={loggingOut} logoutError={logoutError} />;
+  return <div className="uv-shell"><Sidebar session={session} screen={screen} onNavigate={navigate} onLogout={handleLogout} loggingOut={loggingOut} logoutError={logoutError}/>{screen==="home"?<HomePage session={session} onOpenProfile={openProfile} onExplore={()=>navigate("explore")}/>:screen==="explore"?<ExplorePage session={session} onOpen={openProfile} onFriends={()=>navigate("friends")}/>:screen==="friends"?<FriendsPage session={session} onOpen={openProfile} onExplore={()=>navigate("explore")}/>:<ProfilePage key={profileId??session.user.id} session={session} id={profileId??session.user.id} onOpen={openProfile} onFriends={()=>navigate("friends")} onMeUpdated={updateMe}/>}</div>;
 }
