@@ -1,0 +1,4 @@
+# Local test artifacts and credentials
+/results/
+.env
+.env.*
