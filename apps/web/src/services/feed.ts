@@ -1,5 +1,5 @@
 import type { Comment, Course, FeedScope, FriendRequests, Note, Page, Post, UploadedImage } from "@universe/shared";
-import { API_URL, apiRequest } from "./api";
+import { API_URL, apiRequest, notifyUnauthorized } from "./api";
 const json = (method: string, data: unknown): RequestInit => ({ method, body: JSON.stringify(data) });
 export const fileUrl = (path: string) => `${API_URL}${path}`;
 export const getPosts = (token: string, scope: FeedScope, cursor?: number) => apiRequest<Page<Post>>(`/posts?scope=${scope}${cursor === undefined ? "" : `&cursor=${cursor}`}`, {}, token);
@@ -19,6 +19,7 @@ export const declineFriend = (token: string, id: number) => apiRequest<void>(`/f
 export const getMyCourses = (token: string) => apiRequest<Page<Course>>("/courses?filter=mine", {}, token);
 export async function downloadNote(token: string, note: Note) {
   const response = await fetch(fileUrl(note.downloadUrl), { headers: { Authorization: `Bearer ${token}` } });
+  notifyUnauthorized(response, token);
   if (!response.ok) throw new Error(`Download failed (${response.status}).`);
   const url = URL.createObjectURL(await response.blob());
   const a = document.createElement("a"); a.href = url; a.download = note.fileName; document.body.appendChild(a); a.click(); a.remove();

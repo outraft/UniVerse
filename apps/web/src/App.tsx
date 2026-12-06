@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Me, Session, UserSummary } from "@universe/shared";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/HomePage";
@@ -12,7 +12,7 @@ import "./styles/modules.css";
 import Sidebar from "./components/Sidebar";
 import type {Screen} from "./components/Sidebar";
 import "./styles/social.css";
-import { ApiError, logout } from "./services/api";
+import { ApiError, logout, SESSION_UNAUTHORIZED } from "./services/api";
 import "./styles/global.css";
 
 export default function App() {
@@ -25,15 +25,24 @@ export default function App() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
+  useEffect(() => {
+    function onUnauthorized(event: Event) {
+      const rejectedToken = (event as CustomEvent<string>).detail;
+      setSession(current => current?.token === rejectedToken ? null : current);
+    }
+    window.addEventListener(SESSION_UNAUTHORIZED, onUnauthorized);
+    return () => window.removeEventListener(SESSION_UNAUTHORIZED, onUnauthorized);
+  }, []);
+
   async function handleLogout() {
     if (!session || loggingOut) return;
     setLoggingOut(true);
     setLogoutError("");
     try {
       await logout(session.token);
-      setSession(null);
+      setSession(current => current?.token === session.token ? null : current);
     } catch (cause) {
-      if (cause instanceof ApiError && cause.status === 401) setSession(null);
+      if (cause instanceof ApiError && cause.status === 401) setSession(current => current?.token === session.token ? null : current);
       else setLogoutError(cause instanceof Error ? cause.message : "Could not log out.");
     } finally {
       setLoggingOut(false);
@@ -47,5 +56,5 @@ export default function App() {
   function updateMe(me:Me){setSession(old=>old?{...old,user:me}:old);}
   if (!session) return <AuthPage onAuthenticated={s=>{setSession(s);setScreen("home");setProfileId(null);}} />;
 
-  return <div className="uv-shell"><Sidebar session={session} screen={screen} onNavigate={navigate} onLogout={handleLogout} loggingOut={loggingOut} logoutError={logoutError}/>{screen==="home"?<HomePage session={session} onOpenProfile={openProfile} onExplore={()=>navigate("explore")} onCourse={openCourse}/>:screen==="explore"?<ExplorePage session={session} onOpen={openProfile} onFriends={()=>navigate("friends")} onCourse={openCourse}/>:screen==="friends"?<FriendsPage session={session} onOpen={openProfile} onExplore={()=>navigate("explore")}/>:screen==="courses"?<CoursesPage session={session} selected={courseId} onSelect={setCourseId}/>:screen==="messages"?<MessagesPage key={recipient?.id??"inbox"} session={session} recipient={recipient} onOpen={openProfile} onExpired={()=>setSession(null)}/>:screen==="settings"?<SettingsPage session={session} onProfile={()=>navigate("profile")} onLogout={handleLogout} busy={loggingOut} error={logoutError}/>:<ProfilePage key={profileId??session.user.id} session={session} id={profileId??session.user.id} onOpen={openProfile} onFriends={()=>navigate("friends")} onMeUpdated={updateMe} onMessage={openMessage}/>}</div>;
+  return <div className="uv-shell"><Sidebar session={session} screen={screen} onNavigate={navigate} onLogout={handleLogout} loggingOut={loggingOut} logoutError={logoutError}/>{screen==="home"?<HomePage session={session} onOpenProfile={openProfile} onExplore={()=>navigate("explore")} onCourse={openCourse}/>:screen==="explore"?<ExplorePage session={session} onOpen={openProfile} onFriends={()=>navigate("friends")} onCourse={openCourse}/>:screen==="friends"?<FriendsPage session={session} onOpen={openProfile} onExplore={()=>navigate("explore")}/>:screen==="courses"?<CoursesPage session={session} selected={courseId} onSelect={setCourseId}/>:screen==="messages"?<MessagesPage key={recipient?.id??"inbox"} session={session} recipient={recipient} onOpen={openProfile} onExpired={()=>setSession(current=>current?.token===session.token?null:current)}/>:screen==="settings"?<SettingsPage session={session} onProfile={()=>navigate("profile")} onLogout={handleLogout} busy={loggingOut} error={logoutError}/>:<ProfilePage key={profileId??session.user.id} session={session} id={profileId??session.user.id} onOpen={openProfile} onFriends={()=>navigate("friends")} onMeUpdated={updateMe} onMessage={openMessage}/>}</div>;
 }

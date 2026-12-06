@@ -2,6 +2,16 @@ import type { ApiErrorBody, Session } from "@universe/shared";
 
 export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
 
+export const SESSION_UNAUTHORIZED = "universe:session-unauthorized";
+
+// Only authenticated requests may invalidate the current session. Include the
+// token so a late response from an older session cannot sign out a newer one.
+export function notifyUnauthorized(response: Response, token?: string): void {
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new CustomEvent<string>(SESSION_UNAUTHORIZED, { detail: token }));
+  }
+}
+
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly code: string, message: string) {
     super(message);
@@ -24,6 +34,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tok
     throw new Error("Could not connect to UniVerse. Check that the API server is running.");
   }
 
+  notifyUnauthorized(response, token);
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as ApiErrorBody | null;
     throw new ApiError(response.status, data?.error?.code ?? "request_failed",
