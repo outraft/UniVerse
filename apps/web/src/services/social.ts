@@ -1,0 +1,10 @@
+import type { Me, Page, Post, SearchResults, UserProfile, UserSummary } from "@universe/shared";
+import { apiRequest } from "./api";
+export type ProfileChanges = {name: string; department: string; bio: string; avatarId?: string | null};
+export const getProfile = (token: string, id: number) => apiRequest<UserProfile>(`/users/${id}`, {}, token);
+export const getMe = (token: string) => apiRequest<Me>("/users/me", {}, token);
+export const updateProfile = (token: string, changes: ProfileChanges) => apiRequest<Me>("/users/me", {method:"PATCH", body:JSON.stringify(changes)}, token);
+export const getUserPosts = (token: string, id: number, cursor?: number) => apiRequest<Page<Post>>(`/users/${id}/posts${cursor === undefined ? "" : `?cursor=${cursor}`}`, {}, token);
+export const getFriends = (token: string) => apiRequest<{items: UserSummary[]}>("/friends", {}, token);
+export const sendFriend = (token: string, id: number) => apiRequest<UserProfile>(`/friends/requests/${id}`, {method:"POST"}, token);
+export const search = (token: string, q: string) => apiRequest<SearchResults>(`/search?q=${encodeURIComponent(q)}`, {}, token);

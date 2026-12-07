@@ -1,0 +1,4 @@
+import type {Session} from "@universe/shared";
+export default function SettingsPage({session,onProfile,onLogout,busy,error}:{session:Session;onProfile:()=>void;onLogout:()=>void;busy:boolean;error:string}){
+ return <main className="uv-main"><div className="uv-feed"><section className="uv-card uv-panel uv-settings"><h1>Settings</h1><h2>Account</h2><div className="uv-setting-row"><strong>University email</strong><span>{session.user.email}</span></div><div className="uv-setting-row"><strong>University</strong><span>{session.user.university.name}</span></div><div className="uv-setting-row"><strong>Profile information</strong><button className="text-button" onClick={onProfile}>View profile</button></div>{error&&<p className="auth-error" role="alert">{error}</p>}<button className="uv-logout-button" onClick={onLogout} disabled={busy}>{busy?"Logging out...":"Log out"}</button></section></div></main>;
+}
