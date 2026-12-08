@@ -5,7 +5,6 @@ These Playwright tests exercise the existing local UniVerse API through Chromium
 Start the API at `http://localhost:3000` and Vite at `http://localhost:5173` in separate terminals. Do not reseed an existing database just to run these tests. In a third Windows CMD, from `apps/web`:
 
 ```cmd
-bun add -d @playwright/test
 bunx playwright install chromium
 set "QA_EMAIL=your-local-demo-email"
 set "QA_PASSWORD=your-local-demo-password"
@@ -14,7 +13,7 @@ set "QA_EMAIL="
 set "QA_PASSWORD="
 ```
 
-The dependency installation is only needed once. Tests run sequentially; repeated sign-ins within 15 minutes may trigger the API's per-account authentication rate limiter (10 attempts), so avoid repeated full-suite runs without waiting or using another verified demo account.
+The Chromium download is only needed once; Playwright itself comes with `bun install`. Tests run sequentially; repeated sign-ins within 15 minutes may trigger the API's per-account authentication rate limiter (10 attempts), so avoid repeated full-suite runs without waiting or using another verified demo account.
 
 | ID | Scenario |
 |---|---|
@@ -27,4 +26,4 @@ The dependency installation is only needed once. Tests run sequentially; repeate
 | E2E-07 | Create, like, unlike, comment, delete |
 | E2E-08 | Revoke token, verify 401 redirects to login |
 
-The post lifecycle test creates a unique temporary post and removes it through the UI, with API cleanup on assertion failure. Session revocation uses the real API. The text-boundary test checks the UI constraint, not server-side acceptance of the maximum-length payload. Test outputs are ignored; traces, screenshots and videos are disabled to reduce accidental credential capture. No test password is committed. Test cases are not marked passing until a local run succeeds.
+The post lifecycle test creates a unique temporary post and removes it through the UI, with API cleanup on assertion failure. Session revocation uses the real API. The text-boundary test checks the UI constraint, not server-side acceptance of the maximum-length payload. Test outputs are ignored; traces, screenshots and videos are disabled to reduce accidental credential capture. No test password is committed. CI also runs this suite on every push and pull request, against freshly seeded data.
