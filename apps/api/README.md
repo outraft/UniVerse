@@ -1,6 +1,6 @@
 # UniVerse API
 
-Backend for UniVerse. This file is the handoff for whoever builds the frontend or wires it to the API.
+Backend for UniVerse. This file is the reference for working with the API from the web app (`apps/web`) or any other client.
 
 ## Run it
 
@@ -18,8 +18,7 @@ Demo accounts after seeding (password `password123`): `elif@itu.edu.tr`, `can@it
 
 ## Rules for the client
 
-- **Types:** import them from `@universe/shared` ([source](../../packages/shared/src/index.ts)). Add `"@universe/shared": "workspace:*"` to `apps/web/package.json`.
-- **Auth:** send `Authorization: Bearer <token>`. Tokens last 30 days. On `401`, return to the login screen.
+- **Types:** import them from `@universe/shared` ([source](../../packages/shared/src/index.ts)).- **Auth:** send `Authorization: Bearer <token>`. Tokens last 30 days. On `401`, return to the login screen.
 - **CORS:** the frontend's origin must be in `CORS_ORIGINS` (default `http://localhost:5173`).
 - **Bodies:** JSON, except the two uploads (`multipart/form-data`).
 - **Errors:** `{ "error": { "code", "message", "details?" } }`. Switch on `code`.
