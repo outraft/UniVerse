@@ -69,3 +69,22 @@ jobs:
           cd apps/web
           bunx playwright test --config playwright.config.ts
 
+
+      - name: Prepare delivery package
+        run: |
+          mkdir -p "$RUNNER_TEMP/universe-release"
+
+          git archive HEAD README.md LICENSE package.json bun.lock tsconfig.json apps packages | tar -x -C "$RUNNER_TEMP/universe-release"
+
+          test -f apps/web/dist/index.html
+          cp -r apps/web/dist "$RUNNER_TEMP/universe-release/apps/web/"
+
+          tar -czf "$RUNNER_TEMP/universe-release.tar.gz" -C "$RUNNER_TEMP/universe-release" .
+
+      - name: Upload delivery artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: universe-release
+          path: ${{ runner.temp }}/universe-release.tar.gz
+          retention-days: 30
+          if-no-files-found: error
